@@ -1,0 +1,176 @@
+;===============================================================
+; 8086 Practice Programs – All in One File
+; Each program is separated by comments and uses ORG 100h (.COM)
+; Compile in emu8086, step with F7, watch registers/memory/flags
+;===============================================================
+
+org 100h
+
+;---------------------------------------------------------------
+; 1. Hello World (BIOS interrupt example)
+;---------------------------------------------------------------
+; Shows use of INT 10h for text output.
+jmp prog2        ; <-- jump over this if you don't want to run
+
+prog1:
+    mov ah,0x0E          ; teletype output
+    mov si, msg
+next_char:
+    lodsb                ; AL = [DS:SI], SI++
+    cmp al, '$'
+    je  done1
+    int 10h
+    jmp next_char
+done1:
+    hlt
+msg db "Hello World$",0
+
+;---------------------------------------------------------------
+; 2. Add Two Numbers
+;---------------------------------------------------------------
+prog2:
+    mov al, 25h          ; first number
+    mov bl, 15h          ; second number
+    add al, bl           ; AL = AL + BL
+    ; Result in AL
+    hlt
+
+;---------------------------------------------------------------
+; 3. Subtract Two Numbers
+;---------------------------------------------------------------
+prog3:
+    mov al, 50h
+    mov bl, 30h
+    sub al, bl           ; AL = AL - BL
+    hlt
+
+;---------------------------------------------------------------
+; 4. Multiply and Divide
+;---------------------------------------------------------------
+prog4:
+    mov al, 6
+    mov bl, 4
+    mul bl               ; AX = AL * BL (unsigned)
+    ; AX contains product
+    mov ah, 0
+    mov bl, 3
+    div bl               ; AL = AX / BL, AH = remainder
+    hlt
+
+;---------------------------------------------------------------
+; 5. Loop Using JNZ
+;---------------------------------------------------------------
+prog5:
+    mov cx, 5            ; counter
+    mov al, 0
+loop1:
+    inc al               ; AL = AL + 1
+    dec cx               ; CX--
+    jnz loop1            ; repeat until CX=0
+    hlt
+
+;---------------------------------------------------------------
+; 6. Loop Using LOOP instruction
+;---------------------------------------------------------------
+prog6:
+    mov cx, 5
+    mov al, 0
+loop2:
+    inc al
+    loop loop2           ; LOOP automatically decrements CX
+    hlt
+
+;---------------------------------------------------------------
+; 7. Shift and Rotate
+;---------------------------------------------------------------
+prog7:
+    mov al, 0A5h         ; 1010 0101b
+    shl al, 1            ; shift left, multiply by 2
+    shr al, 1            ; shift right, divide by 2
+    rol al, 1            ; rotate left
+    ror al, 1            ; rotate right
+    rcl al, 1            ; rotate through carry left
+    rcr al, 1            ; rotate through carry right
+    hlt
+
+;---------------------------------------------------------------
+; 8. Compare and Jump
+;---------------------------------------------------------------
+prog8:
+    mov al, 10
+    mov bl, 20
+    cmp al, bl           ; set flags
+    jg greater
+    mov cl, 0            ; if AL <= BL
+    jmp done8
+greater:
+    mov cl, 1            ; if AL > BL
+done8:
+    hlt
+
+;---------------------------------------------------------------
+; 9. Copy Block (Source ? Destination)
+;---------------------------------------------------------------
+prog9:
+    mov ax, 3000h        ; source segment
+    mov ds, ax
+    mov si, 0100h        ; source offset
+    mov ax, 4000h        ; destination segment
+    mov es, ax
+    mov di, 0400h        ; destination offset
+    mov cx, 05h          ; number of bytes
+copy_loop:
+    mov al, [si]         ; read byte
+    mov es:[di], al      ; write byte
+    inc si
+    inc di
+    loop copy_loop       ; CX-- until 0
+    hlt
+
+;---------------------------------------------------------------
+; 10. String Instruction REP MOVSB
+;---------------------------------------------------------------
+prog10:
+    mov ax, 3000h
+    mov ds, ax
+    mov si, 0100h
+    mov ax, 4000h
+    mov es, ax
+    mov di, 0400h
+    mov cx, 05h          ; number of bytes
+    rep movsb            ; copy DS:SI ? ES:DI
+    hlt
+
+;---------------------------------------------------------------
+; 11. Decimal Adjust (DAA)
+;---------------------------------------------------------------
+prog11:
+    mov al, 09h
+    add al, 09h          ; add two BCD digits
+    daa                  ; adjust to valid BCD
+    hlt
+
+;---------------------------------------------------------------
+; 12. Increment / Decrement
+;---------------------------------------------------------------
+prog12:
+    mov al, 5
+    inc al
+    dec al
+    hlt
+
+;---------------------------------------------------------------
+; 13. Using Carry (ADC / SBB)
+;---------------------------------------------------------------
+prog13:
+    mov al, 0FFh         ; 255
+    mov bl, 01h
+    add al, bl           ; AL=0 (CF=1)
+    adc ah, 0            ; add carry to AH
+    hlt
+
+;===============================================================
+; To run a specific program:
+; 1. Place 'jmp label' at the top (where label = progX).
+; 2. OR comment others out.
+;===============================================================
